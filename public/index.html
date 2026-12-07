@@ -17,7 +17,13 @@
         <span class="brand-mark">DL</span>
         <span class="brand-name">DocuLab</span>
       </div>
-      <div class="header-note">PDF TAHRIRLASH</div>
+      <div class="header-actions">
+        <button class="btn btn-ghost theme-toggle" id="themeToggle" type="button" aria-label="Kun/Tun rejimi" title="Kun / Tun">
+          <span class="theme-icon" id="themeIcon">◐</span>
+          <span id="themeLabel">Tun</span>
+        </button>
+        <div class="header-note">PDF TAHRIRLASH</div>
+      </div>
     </header>
 
     <main class="container">
@@ -33,6 +39,13 @@
             <input type="file" id="pdfFile" accept=".pdf" hidden />
             <span>PDF yuklash</span>
           </label>
+          <button class="btn btn-secondary icon-btn" id="undoBtn" type="button" title="Ortga qaytarish (Undo)" aria-label="Ortga qaytarish">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M9 7 4 12l5 5" />
+              <path d="M4 12h10a5 5 0 1 1 0 10h-1" />
+            </svg>
+            <span>Ortga qaytarish</span>
+          </button>
           <div class="file-meta" id="fileMeta">Fayl tanlanmagan</div>
         </div>
         <div class="toolbar-right">
@@ -54,7 +67,7 @@
               <button class="btn btn-ghost" id="nextPageBtn" type="button">Keyingi</button>
             </div>
           </div>
-          <p class="panel-desc">Sahifani ko'ring. Xato matnni o'ng tomondagi qidiruv orqali toping — topilganda sahifada belgilanadi va shu yerda almashtirasiz.</p>
+          <p class="panel-desc">Sahifani ko'ring. Xato matnni o'ng tomondagi panel orqali toping — topilganda sahifada belgilanadi va shu yerda almashtirasiz.</p>
 
           <div class="viewer-shell" id="viewerShell">
             <div class="empty-state" id="emptyViewer">
@@ -70,56 +83,66 @@
         </div>
 
         <div class="side-panel">
-          <div class="panel">
-            <div class="panel-head">
-              <span class="step">02</span>
-              <h2>Matnni topish va tuzatish</h2>
+          <div class="panel side-tools-panel">
+            <div class="panel-head row side-tools-head">
+              <div class="row-left">
+                <span class="step">02</span>
+                <h2 id="sideTitle">Matnni tuzatish</h2>
+              </div>
+              <div class="menu-wrap">
+                <button class="btn btn-ghost kebab-btn" id="menuBtn" type="button" aria-label="Bo'limlar menyusi" aria-expanded="false" title="Bo'limlar">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <circle cx="12" cy="5" r="1.8"></circle>
+                    <circle cx="12" cy="12" r="1.8"></circle>
+                    <circle cx="12" cy="19" r="1.8"></circle>
+                  </svg>
+                </button>
+                <div class="menu-dropdown" id="menuDropdown" aria-hidden="true">
+                  <button class="menu-item active" data-section="edit" type="button">Matnni tuzatish</button>
+                  <button class="menu-item" data-section="pages" type="button">Sahifalar</button>
+                  <button class="menu-item" data-section="status" type="button">Holat</button>
+                </div>
+              </div>
             </div>
-            <p class="panel-desc">Xato so'zni yozing, "Topish" bosing. Topilgan joyga kursor boradi. To'g'ri matnni yozib "Almashtirish"ni bosing.</p>
 
-            <label class="field full">
-              <span class="field-label">Xato/topiladigan matn</span>
-              <input id="findInput" class="text-input" type="text" placeholder="Masalan: Mansurova" />
-            </label>
-            <label class="field full">
-              <span class="field-label">To'g'ri matn (almashtirish)</span>
-              <input id="replaceInput" class="text-input" type="text" placeholder="Masalan: Mansurjonova" />
-            </label>
+            <div class="side-section" id="section-edit">
+              <p class="panel-desc">Xato so'zni yozing, "Topish" bosing. Topilgan joy sahifada belgilanadi va kursor almashtirish maydoniga o'tadi.</p>
+              <label class="field full">
+                <span class="field-label">Xato/topiladigan matn</span>
+                <input id="findInput" class="text-input" type="text" placeholder="Masalan: Mansurova" />
+              </label>
+              <label class="field full">
+                <span class="field-label">To'g'ri matn (almashtirish)</span>
+                <input id="replaceInput" class="text-input" type="text" placeholder="Masalan: Mansurjonova" />
+              </label>
+              <div class="btn-row">
+                <button class="btn btn-secondary" id="findBtn" type="button">Topish</button>
+                <button class="btn btn-ghost" id="prevMatchBtn" type="button">Oldingi</button>
+                <button class="btn btn-ghost" id="nextMatchBtn" type="button">Keyingi</button>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-primary" id="replaceBtn" type="button">Shu joyni almashtirish</button>
+                <button class="btn btn-secondary" id="replaceAllBtn" type="button">Hammasini almashtirish</button>
+              </div>
+              <div class="match-info" id="matchInfo">Topilmalar: 0</div>
+            </div>
 
-            <div class="btn-row">
-              <button class="btn btn-secondary" id="findBtn" type="button">Topish</button>
-              <button class="btn btn-ghost" id="prevMatchBtn" type="button">Oldingi topilma</button>
-              <button class="btn btn-ghost" id="nextMatchBtn" type="button">Keyingi topilma</button>
+            <div class="side-section" id="section-pages" style="display:none;">
+              <p class="panel-desc">Yangi sahifa qo'shing yoki joriy sahifani o'chiring. Masalan 4 bet bo'lsa, 2 marta "Sahifa qo'shish" bosing.</p>
+              <div class="btn-row">
+                <button class="btn btn-secondary" id="addPageBtn2" type="button">+ Bo'sh sahifa qo'shish</button>
+                <button class="btn btn-ghost" id="deletePageBtn" type="button">Joriy sahifani o'chirish</button>
+              </div>
+              <div class="page-list" id="pageList">
+                <div class="log-item muted">Sahifalar ro'yxati bu yerda ko'rinadi.</div>
+              </div>
             </div>
-            <div class="btn-row">
-              <button class="btn btn-primary" id="replaceBtn" type="button">Shu joyni almashtirish</button>
-              <button class="btn btn-secondary" id="replaceAllBtn" type="button">Hammasini almashtirish</button>
-            </div>
-            <div class="match-info" id="matchInfo">Topilmalar: 0</div>
-          </div>
 
-          <div class="panel">
-            <div class="panel-head">
-              <span class="step">03</span>
-              <h2>Sahifalar</h2>
-            </div>
-            <p class="panel-desc">Yangi sahifa qo'shing yoki sahifani o'chiring. Masalan 4 bet bo'lsa, 2 marta "Sahifa qo'shish" bosing.</p>
-            <div class="btn-row">
-              <button class="btn btn-secondary" id="addPageBtn2" type="button">+ Bo'sh sahifa qo'shish</button>
-              <button class="btn btn-ghost" id="deletePageBtn" type="button">Joriy sahifani o'chirish</button>
-            </div>
-            <div class="page-list" id="pageList">
-              <div class="log-item muted">Sahifalar ro'yxati bu yerda ko'rinadi.</div>
-            </div>
-          </div>
-
-          <div class="panel">
-            <div class="panel-head">
-              <span class="step">04</span>
-              <h2>Holat</h2>
-            </div>
-            <div id="statusLog" class="status-log">
-              <div class="log-item muted">Tizim tayyor. PDF yuklang.</div>
+            <div class="side-section" id="section-status" style="display:none;">
+              <p class="panel-desc">Bajarilgan amallar va xabarlar.</p>
+              <div id="statusLog" class="status-log">
+                <div class="log-item muted">Tizim tayyor. PDF yuklang.</div>
+              </div>
             </div>
           </div>
         </div>

@@ -12,7 +12,8 @@ const state = {
   matches: [],             // { pageNum, start, end, rects, text }
   activeMatch: -1,
   fileName: 'document.pdf',
-  rendering: false
+  rendering: false,
+  history: []
 };
 
 const els = {
@@ -22,6 +23,7 @@ const els = {
   addPageBtn2: document.getElementById('addPageBtn2'),
   deletePageBtn: document.getElementById('deletePageBtn'),
   downloadBtn: document.getElementById('downloadBtn'),
+  undoBtn: document.getElementById('undoBtn'),
   prevPageBtn: document.getElementById('prevPageBtn'),
   nextPageBtn: document.getElementById('nextPageBtn'),
   pageIndicator: document.getElementById('pageIndicator'),
@@ -40,7 +42,13 @@ const els = {
   replaceAllBtn: document.getElementById('replaceAllBtn'),
   matchInfo: document.getElementById('matchInfo'),
   pageList: document.getElementById('pageList'),
-  statusLog: document.getElementById('statusLog')
+  statusLog: document.getElementById('statusLog'),
+  themeToggle: document.getElementById('themeToggle'),
+  themeLabel: document.getElementById('themeLabel'),
+  themeIcon: document.getElementById('themeIcon'),
+  menuBtn: document.getElementById('menuBtn'),
+  menuDropdown: document.getElementById('menuDropdown'),
+  sideTitle: document.getElementById('sideTitle')
 };
 
 function log(message, type) {
@@ -60,6 +68,39 @@ function setFileMeta() {
     return;
   }
   els.fileMeta.textContent = state.fileName + ' — ' + state.totalPages + ' sahifa';
+}
+
+function pushHistory(label) {
+  if (!state.pdfBytes) return;
+  state.history.push({
+    bytes: new Uint8Array(state.pdfBytes),
+    currentPage: state.currentPage,
+    fileName: state.fileName,
+    label: label || 'amal'
+  });
+  if (state.history.length > 30) state.history.shift();
+}
+
+async function undo() {
+  if (!state.history.length) {
+    log('Ortga qaytarish uchun amal yo\'q.', 'error');
+    return;
+  }
+  const prev = state.history.pop();
+  state.pdfBytes = new Uint8Array(prev.bytes);
+  state.fileName = prev.fileName || state.fileName;
+  state.pdfLibDoc = await PDFLib.PDFDocument.load(state.pdfBytes);
+  state.totalPages = state.pdfLibDoc.getPageCount();
+  state.currentPage = Math.min(prev.currentPage || 1, state.totalPages || 1);
+  state.matches = [];
+  state.activeMatch = -1;
+  state.pageText.clear();
+  await reloadPdfJs();
+  setFileMeta();
+  updatePageIndicator();
+  syncPageList();
+  await renderCurrentPage();
+  log('Ortga qaytarildi: ' + (prev.label || 'amal'), 'success');
 }
 
 function updatePageIndicator() {
@@ -100,6 +141,7 @@ async function loadPdfBytes(bytes, fileName) {
   state.matches = [];
   state.activeMatch = -1;
   state.pageText.clear();
+  state.history = [];
   await reloadPdfJs();
   setFileMeta();
   updatePageIndicator();
@@ -463,6 +505,7 @@ async function replaceCurrent() {
   if (newText === oldText) { log('Yangi matn eski matn bilan bir xil.', 'error'); return; }
 
   try {
+    pushHistory('matn almashtirish');
     await applyReplacementToMatch(state.activeMatch);
     await commitPdfChanges('Almashtirildi: "' + oldText + '" → "' + newText + '" (sahifa ' + m.pageNum + ')');
     // re-run search to refresh positions
@@ -498,6 +541,7 @@ async function replaceAll() {
   if (newText === q) { log('Yangi matn eski matn bilan bir xil.', 'error'); return; }
 
   try {
+    pushHistory('hammasini almashtirish');
     // group by page to reduce saves; but easier to just apply all then save once
     // Need to apply in reverse order within each page to not mess positions? we use original positions from text layer.
     // Since we rebuild after save, it's fine to apply all on current pdfLibDoc in one pass.
@@ -533,6 +577,7 @@ async function replaceAll() {
 async function addBlankPage() {
   if (!state.pdfLibDoc) { log('Avval PDF yuklang.', 'error'); return; }
   try {
+    pushHistory('sahifa qo\'shish');
     const pages = state.pdfLibDoc.getPages();
     let width = 595.28; // A4
     let height = 841.89;
@@ -555,6 +600,7 @@ async function deleteCurrentPage() {
   if (!state.pdfLibDoc) { log('Avval PDF yuklang.', 'error'); return; }
   if (state.totalPages <= 1) { log('Kamida 1 ta sahifa qolishi kerak.', 'error'); return; }
   try {
+    pushHistory('sahifa o\'chirish');
     const idx = state.currentPage - 1;
     state.pdfLibDoc.removePage(idx);
     await commitPdfChanges('Sahifa o\'chirildi: ' + (idx + 1));
@@ -603,12 +649,73 @@ async function handleFile(file) {
   }
 }
 
+function applyTheme(theme) {
+  const night = theme === 'night';
+  document.body.classList.toggle('theme-night', night);
+  if (els.themeLabel) els.themeLabel.textContent = night ? 'Kun' : 'Tun';
+  if (els.themeIcon) els.themeIcon.textContent = night ? '☀' : '◐';
+  try { localStorage.setItem('doculab-theme', night ? 'night' : 'day'); } catch {}
+}
+
+function initTheme() {
+  let saved = 'day';
+  try { saved = localStorage.getItem('doculab-theme') || 'day'; } catch {}
+  applyTheme(saved);
+}
+
+function toggleTheme() {
+  const isNight = document.body.classList.contains('theme-night');
+  applyTheme(isNight ? 'day' : 'night');
+}
+
+function setSideSection(name) {
+  const sections = ['edit', 'pages', 'status'];
+  sections.forEach((s) => {
+    const el = document.getElementById('section-' + s);
+    if (el) el.style.display = (s === name) ? 'block' : 'none';
+  });
+  const titles = { edit: 'Matnni tuzatish', pages: 'Sahifalar', status: 'Holat' };
+  if (els.sideTitle) els.sideTitle.textContent = titles[name] || 'Matnni tuzatish';
+  document.querySelectorAll('.menu-item[data-section]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.section === name);
+  });
+}
+
+function closeMenu() {
+  if (els.menuDropdown) {
+    els.menuDropdown.classList.remove('open');
+    els.menuDropdown.setAttribute('aria-hidden', 'true');
+  }
+  if (els.menuBtn) els.menuBtn.setAttribute('aria-expanded', 'false');
+}
+
+function toggleMenu() {
+  if (!els.menuDropdown) return;
+  const open = els.menuDropdown.classList.toggle('open');
+  els.menuDropdown.setAttribute('aria-hidden', open ? 'false' : 'true');
+  if (els.menuBtn) els.menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+
 function wire() {
   els.pdfFile.addEventListener('change', (e) => handleFile(e.target.files && e.target.files[0]));
   els.addPageBtn.addEventListener('click', addBlankPage);
   els.addPageBtn2.addEventListener('click', addBlankPage);
   els.deletePageBtn.addEventListener('click', deleteCurrentPage);
   els.downloadBtn.addEventListener('click', downloadPdf);
+  if (els.undoBtn) els.undoBtn.addEventListener('click', undo);
+  if (els.themeToggle) els.themeToggle.addEventListener('click', toggleTheme);
+
+  if (els.menuBtn) els.menuBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleMenu(); });
+  document.querySelectorAll('.menu-item[data-section]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setSideSection(btn.dataset.section);
+      closeMenu();
+    });
+  });
+  document.addEventListener('click', (e) => {
+    if (!els.menuDropdown || !els.menuBtn) return;
+    if (!els.menuDropdown.contains(e.target) && !els.menuBtn.contains(e.target)) closeMenu();
+  });
 
   els.prevPageBtn.addEventListener('click', () => goToPage(state.currentPage - 1));
   els.nextPageBtn.addEventListener('click', () => goToPage(state.currentPage + 1));
@@ -638,4 +745,6 @@ function wire() {
   });
 }
 
+initTheme();
+setSideSection('edit');
 wire();
