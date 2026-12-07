@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DocuLab — PDF tahrirlash</title>
+  <meta name="description" content="PDF matnini toping, tahrirlang va yangi sahifa qo'shing." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page-bg">
+    <header class="site-header">
+      <div class="brand">
+        <span class="brand-mark">DL</span>
+        <span class="brand-name">DocuLab</span>
+      </div>
+      <div class="header-note">PDF TAHRIRLASH</div>
+    </header>
+
+    <main class="container">
+      <section class="hero hero-compact">
+        <p class="eyebrow">PDF MUHARRIRI</p>
+        <h1>PDF matnini <span class="accent">to'g'rilang</span>, sahifa qo'shing</h1>
+        <p class="hero-lead">PDF yuklang, xato so'zni toping, kursor bilan belgilab o'zgartiring va kerak bo'lsa yangi sahifa qo'shing.</p>
+      </section>
+
+      <section class="toolbar panel">
+        <div class="toolbar-left">
+          <label class="btn btn-primary file-btn">
+            <input type="file" id="pdfFile" accept=".pdf" hidden />
+            <span>PDF yuklash</span>
+          </label>
+          <div class="file-meta" id="fileMeta">Fayl tanlanmagan</div>
+        </div>
+        <div class="toolbar-right">
+          <button class="btn btn-secondary" id="addPageBtn" type="button">+ Sahifa qo'shish</button>
+          <button class="btn btn-secondary" id="downloadBtn" type="button">PDF yuklab olish</button>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <div class="panel editor-panel">
+          <div class="panel-head row">
+            <div class="row-left">
+              <span class="step">01</span>
+              <h2>Hujjat ko'rinishi</h2>
+            </div>
+            <div class="page-nav">
+              <button class="btn btn-ghost" id="prevPageBtn" type="button">Oldingi</button>
+              <span class="page-indicator" id="pageIndicator">0 / 0</span>
+              <button class="btn btn-ghost" id="nextPageBtn" type="button">Keyingi</button>
+            </div>
+          </div>
+          <p class="panel-desc">Sahifani ko'ring. Xato matnni o'ng tomondagi qidiruv orqali toping — topilganda sahifada belgilanadi va shu yerda almashtirasiz.</p>
+
+          <div class="viewer-shell" id="viewerShell">
+            <div class="empty-state" id="emptyViewer">
+              <p class="empty-title">PDF yuklanmagan</p>
+              <p class="empty-sub">"PDF yuklash" tugmasini bosing. Shundan so'ng matnni qidirib tahrirlaysiz va sahifa qo'shasiz.</p>
+            </div>
+            <div class="page-stage" id="pageStage" style="display:none;">
+              <canvas id="pdfCanvas"></canvas>
+              <div id="textLayer" class="text-layer"></div>
+              <div id="markupLayer" class="markup-layer"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="side-panel">
+          <div class="panel">
+            <div class="panel-head">
+              <span class="step">02</span>
+              <h2>Matnni topish va tuzatish</h2>
+            </div>
+            <p class="panel-desc">Xato so'zni yozing, "Topish" bosing. Topilgan joyga kursor boradi. To'g'ri matnni yozib "Almashtirish"ni bosing.</p>
+
+            <label class="field full">
+              <span class="field-label">Xato/topiladigan matn</span>
+              <input id="findInput" class="text-input" type="text" placeholder="Masalan: Mansurova" />
+            </label>
+            <label class="field full">
+              <span class="field-label">To'g'ri matn (almashtirish)</span>
+              <input id="replaceInput" class="text-input" type="text" placeholder="Masalan: Mansurjonova" />
+            </label>
+
+            <div class="btn-row">
+              <button class="btn btn-secondary" id="findBtn" type="button">Topish</button>
+              <button class="btn btn-ghost" id="prevMatchBtn" type="button">Oldingi topilma</button>
+              <button class="btn btn-ghost" id="nextMatchBtn" type="button">Keyingi topilma</button>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary" id="replaceBtn" type="button">Shu joyni almashtirish</button>
+              <button class="btn btn-secondary" id="replaceAllBtn" type="button">Hammasini almashtirish</button>
+            </div>
+            <div class="match-info" id="matchInfo">Topilmalar: 0</div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <span class="step">03</span>
+              <h2>Sahifalar</h2>
+            </div>
+            <p class="panel-desc">Yangi sahifa qo'shing yoki sahifani o'chiring. Masalan 4 bet bo'lsa, 2 marta "Sahifa qo'shish" bosing.</p>
+            <div class="btn-row">
+              <button class="btn btn-secondary" id="addPageBtn2" type="button">+ Bo'sh sahifa qo'shish</button>
+              <button class="btn btn-ghost" id="deletePageBtn" type="button">Joriy sahifani o'chirish</button>
+            </div>
+            <div class="page-list" id="pageList">
+              <div class="log-item muted">Sahifalar ro'yxati bu yerda ko'rinadi.</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <span class="step">04</span>
+              <h2>Holat</h2>
+            </div>
+            <div id="statusLog" class="status-log">
+              <div class="log-item muted">Tizim tayyor. PDF yuklang.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>DocuLab</span>
+      <span class="footer-sep">/</span>
+      <span>PDF tahrirlash</span>
+    </footer>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
