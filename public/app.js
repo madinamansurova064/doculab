@@ -23,6 +23,7 @@ const els = {
   addPageBtn2: document.getElementById('addPageBtn2'),
   deletePageBtn: document.getElementById('deletePageBtn'),
   downloadBtn: document.getElementById('downloadBtn'),
+  toWordBtn: document.getElementById('toWordBtn'),
   undoBtn: document.getElementById('undoBtn'),
   prevPageBtn: document.getElementById('prevPageBtn'),
   nextPageBtn: document.getElementById('nextPageBtn'),
@@ -612,6 +613,91 @@ async function deleteCurrentPage() {
   }
 }
 
+async function convertToWord() {
+  if (!state.pdfJsDoc) { log('Avval PDF yuklang.', 'error'); return; }
+  const docxLib = window.docx;
+  if (!docxLib) { log('DOCX kutubxonasi yuklanmadi. Internetni tekshiring.', 'error'); return; }
+  try {
+    log('PDF Word (DOCX) ga aylantirilmoqda...');
+    const { Document, Packer, Paragraph, TextRun, HeadingLevel } = docxLib;
+    const children = [];
+
+    for (let pageNum = 1; pageNum <= state.totalPages; pageNum++) {
+      const info = await ensurePageText(pageNum);
+      // group items by lines based on y coordinate
+      const items = [...info.items].sort((a, b) => {
+        const dy = b.y - a.y;
+        if (Math.abs(dy) > 4) return dy;
+        return a.x - b.x;
+      });
+      const lines = [];
+      let currentLine = [];
+      let lastY = null;
+      for (const it of items) {
+        if (lastY === null || Math.abs(it.y - lastY) <= 4) {
+          currentLine.push(it);
+        } else {
+          lines.push(currentLine);
+          currentLine = [it];
+        }
+        lastY = it.y;
+      }
+      if (currentLine.length) lines.push(currentLine);
+
+      if (pageNum > 1) {
+        children.push(new Paragraph({ children: [new TextRun({ text: '', break: 1 })], pageBreakBefore: true }));
+      }
+
+      if (lines.length === 0) {
+        children.push(new Paragraph({ children: [new TextRun({ text: '' })] }));
+        continue;
+      }
+
+      for (const line of lines) {
+        const text = line.map(x => x.str).join(' ').replace(/\s+/g, ' ').trim();
+        if (!text) {
+          children.push(new Paragraph({ children: [new TextRun({ text: '' })] }));
+          continue;
+        }
+        const maxFont = Math.max(...line.map(x => x.fontSize || 11));
+        const isHeading = maxFont >= 15 && text.length < 120;
+        children.push(new Paragraph({
+          spacing: { after: 180, line: 276 },
+          children: [new TextRun({
+            text,
+            size: Math.round((isHeading ? Math.min(maxFont, 20) : 11) * 2),
+            bold: isHeading,
+            font: 'Times New Roman'
+          })]
+        }));
+      }
+    }
+
+    if (children.length === 0) {
+      children.push(new Paragraph({ children: [new TextRun({ text: '' })] }));
+    }
+
+    const doc = new Document({
+      sections: [{ properties: {}, children }]
+    });
+    const blob = await Packer.toBlob(doc);
+    const base = (state.fileName || 'document.pdf').replace(/\.pdf$/i, '');
+    const outName = base + '.docx';
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = outName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    log('Word (DOCX) tayyor: ' + outName, 'success');
+  } catch (err) {
+    console.error(err);
+    log('PDF -> Word xatolik: ' + err.message, 'error');
+  }
+}
+
 async function downloadPdf() {
   if (!state.pdfLibDoc) { log('Avval PDF yuklang.', 'error'); return; }
   try {
@@ -702,6 +788,7 @@ function wire() {
   els.addPageBtn2.addEventListener('click', addBlankPage);
   els.deletePageBtn.addEventListener('click', deleteCurrentPage);
   els.downloadBtn.addEventListener('click', downloadPdf);
+  if (els.toWordBtn) els.toWordBtn.addEventListener('click', convertToWord);
   if (els.undoBtn) els.undoBtn.addEventListener('click', undo);
   if (els.themeToggle) els.themeToggle.addEventListener('click', toggleTheme);
 
