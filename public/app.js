@@ -410,15 +410,8 @@ function closeToolModal() {
   const m = document.getElementById('toolModal');
   if (m) m.classList.remove('open');
 }
-function canUseProAction() {
-  if (state.premium) return true;
-  if (state.freeEditsUsed < state.freeEditLimit) return true;
-  showPremiumModal();
-  return false;
-}
-function countProAction() {
-  if (!state.premium) state.freeEditsUsed += 1;
-}
+function canUseProAction() { return true; }
+function countProAction() {}
 
 
 const els = {
@@ -1345,10 +1338,10 @@ function openTool(tool) {
     document.getElementById('compressGoBtn').onclick = async ()=>{ try{ await compressPdf(); closeToolModal(); } catch(err){ console.error(err); log('Compress: '+err.message,'error'); } };
     return;
   }
-  // PRO / coming soon
-  openToolModal(t('tool_soon'), t('tool_soon_desc'), '', '<button class="btn-primary" id="toolPremiumBtn" type="button">'+t('premium_buy')+'</button>');
-  const pb = document.getElementById('toolPremiumBtn');
-  if (pb) pb.onclick = ()=>{ closeToolModal(); showPremiumModal(); };
+  // coming soon
+  openToolModal(t('tool_soon'), t('tool_soon_desc'), '', '<button class="btn-primary" id="toolCloseBtn2" type="button">OK</button>');
+  const pb = document.getElementById('toolCloseBtn2');
+  if (pb) pb.onclick = ()=>{ closeToolModal(); };
 }
 function wire() {
   els.pdfFile.addEventListener('change', (e) => handleFile(e.target.files && e.target.files[0]));

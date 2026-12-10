@@ -1,9 +1,9 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="uz">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>DocuLab — PDF tahrirlash</title>
+  <title>DocuLab вЂ” PDF tahrirlash</title>
   <meta name="description" content="PDF matnini toping, tahrirlang, sahifa qo'shing va Word ga aylantiring." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,7 +30,7 @@
 
       <div class="topbar-right">
         <button class="theme-btn" id="themeToggle" type="button" aria-label="Theme">
-          <span id="themeIcon">☾</span>
+          <span id="themeIcon">вѕ</span>
         </button>
         <div class="lang-select-wrap">
           <button class="lang-btn" id="langBtn" type="button" aria-haspopup="listbox" aria-expanded="false">
@@ -42,7 +42,7 @@
           </button>
           <div class="lang-menu" id="langMenu" role="listbox">
             <button class="lang-option" data-lang="uz" type="button">O'zbekcha</button>
-            <button class="lang-option" data-lang="ru" type="button">Русский</button>
+            <button class="lang-option" data-lang="ru" type="button">Р СѓСЃСЃРєРёР№</button>
             <button class="lang-option" data-lang="en" type="button">English</button>
           </div>
         </div>
@@ -61,15 +61,15 @@
 
     <section class="tools-menu">
       <div class="tools-menu-inner">
-        <button class="tool-chip active" data-tool="edit" type="button"><span class="tool-chip-icon">✎</span><span data-i18n="tool_edit">PDF tahrirlash</span></button>
-        <button class="tool-chip" data-tool="merge" type="button"><span class="tool-chip-icon">⇄</span><span data-i18n="tool_merge">Merge PDF</span></button>
-        <button class="tool-chip" data-tool="split" type="button"><span class="tool-chip-icon">✂</span><span data-i18n="tool_split">Split PDF</span></button>
-        <button class="tool-chip" data-tool="compress" type="button"><span class="tool-chip-icon">▣</span><span data-i18n="tool_compress">Compress PDF</span></button>
-        <button class="tool-chip" data-tool="pdf2word" type="button"><span class="tool-chip-icon">W</span><span data-i18n="tool_pdf2word">PDF → Word</span></button>
-        <button class="tool-chip" data-tool="word2pdf" type="button"><span class="tool-chip-icon">P</span><span data-i18n="tool_word2pdf">Word → PDF</span><span class="pro-badge">PRO</span></button>
-        <button class="tool-chip" data-tool="pdf2ppt" type="button"><span class="tool-chip-icon">▤</span><span data-i18n="tool_pdf2ppt">PDF → PowerPoint</span><span class="pro-badge">PRO</span></button>
-        <button class="tool-chip" data-tool="pdf2excel" type="button"><span class="tool-chip-icon">▦</span><span data-i18n="tool_pdf2excel">PDF → Excel</span><span class="pro-badge">PRO</span></button>
-        <button class="tool-chip" data-tool="ppt2pdf" type="button"><span class="tool-chip-icon">▥</span><span data-i18n="tool_ppt2pdf">PowerPoint → PDF</span><span class="pro-badge">PRO</span></button>
+        <button class="tool-chip active" data-tool="edit" type="button"><span class="tool-chip-icon">вњЋ</span><span data-i18n="tool_edit">PDF tahrirlash</span></button>
+        <button class="tool-chip" data-tool="merge" type="button"><span class="tool-chip-icon">в‡„</span><span data-i18n="tool_merge">Merge PDF</span></button>
+        <button class="tool-chip" data-tool="split" type="button"><span class="tool-chip-icon">вњ‚</span><span data-i18n="tool_split">Split PDF</span></button>
+        <button class="tool-chip" data-tool="compress" type="button"><span class="tool-chip-icon">в–Ј</span><span data-i18n="tool_compress">Compress PDF</span></button>
+        <button class="tool-chip" data-tool="pdf2word" type="button"><span class="tool-chip-icon">W</span><span data-i18n="tool_pdf2word">PDF в†’ Word</span></button>
+        <button class="tool-chip" data-tool="word2pdf" type="button"><span class="tool-chip-icon">P</span><span data-i18n="tool_word2pdf">Word в†’ PDF</span></button>
+        <button class="tool-chip" data-tool="pdf2ppt" type="button"><span class="tool-chip-icon">в–¤</span><span data-i18n="tool_pdf2ppt">PDF в†’ PowerPoint</span></button>
+        <button class="tool-chip" data-tool="pdf2excel" type="button"><span class="tool-chip-icon">в–¦</span><span data-i18n="tool_pdf2excel">PDF в†’ Excel</span></button>
+        <button class="tool-chip" data-tool="ppt2pdf" type="button"><span class="tool-chip-icon">в–Ґ</span><span data-i18n="tool_ppt2pdf">PowerPoint в†’ PDF</span></button>
       </div>
     </section>
 
@@ -90,7 +90,7 @@
           </div>
           <div class="upload-bar-right">
             <button class="btn-secondary" id="addPageBtn" type="button" data-i18n="btn_add_page">+ Sahifa qo'shish</button>
-            <button class="btn-secondary" id="toWordBtn" type="button">PDF → Word</button>
+            <button class="btn-secondary" id="toWordBtn" type="button">PDF в†’ Word</button>
             <button class="btn-primary" id="downloadBtn" type="button" data-i18n="btn_download">PDF yuklab olish</button>
           </div>
         </div>
@@ -108,7 +108,7 @@
                 <button class="btn-ghost" id="nextPageBtn" type="button" data-i18n="btn_next">Keyingi</button>
               </div>
             </div>
-            <p class="card-desc" data-i18n="view_desc">Sahifani ko'ring. Xato matnni o'ng panel orqali toping — topilganda sahifada belgilanadi.</p>
+            <p class="card-desc" data-i18n="view_desc">Sahifani ko'ring. Xato matnni o'ng panel orqali toping вЂ” topilganda sahifada belgilanadi.</p>
 
             <div class="viewer-shell" id="viewerShell">
               <div class="empty-state" id="emptyViewer">
@@ -216,7 +216,7 @@
           <div class="feature-icon">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#E15B4F" stroke-width="1.5"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>
           </div>
-          <h3 data-i18n="feat3_title">PDF → Word</h3>
+          <h3 data-i18n="feat3_title">PDF в†’ Word</h3>
           <p data-i18n="feat3_desc">PDF hujjatingizni DOCX formatiga aylantirib yuklab oling.</p>
         </div>
       </div>
@@ -227,7 +227,7 @@
     <div class="footer-inner">
       <div class="footer-brand">
         <span class="logo-text">DocuLab</span>
-        <span class="footer-copy">© 2026 DocuLab</span>
+        <span class="footer-copy">В© 2026 DocuLab</span>
       </div>
       <div class="footer-note" data-i18n="footer_note">PDF tahrirlash vositasi</div>
     </div>
@@ -236,7 +236,7 @@
   <div class="modal" id="premiumModal" aria-hidden="true">
     <div class="modal-backdrop" id="premiumBackdrop"></div>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="premiumTitle">
-      <button class="modal-close" id="premiumClose" type="button" aria-label="Close">×</button>
+      <button class="modal-close" id="premiumClose" type="button" aria-label="Close">Г—</button>
       <div class="premium-badge">PREMIUM</div>
       <h3 id="premiumTitle" data-i18n="premium_title">Premiumga o'ting</h3>
       <p class="modal-text" data-i18n="premium_text">Bepul rejada 3 ta tez tahrirlash mumkin. Cheksiz tahrirlash va PRO vositalar uchun Premium oling.</p>
@@ -244,7 +244,7 @@
       <ul class="premium-list">
         <li data-i18n="premium_li1">Cheksiz matn almashtirish</li>
         <li data-i18n="premium_li2">Merge / Split / Compress</li>
-        <li data-i18n="premium_li3">PDF → Word va boshqa konvertatsiya</li>
+        <li data-i18n="premium_li3">PDF в†’ Word va boshqa konvertatsiya</li>
       </ul>
       <button class="btn-primary modal-cta" id="premiumBuyBtn" type="button" data-i18n="premium_buy">Premium olish</button>
       <p class="modal-note" data-i18n="premium_note">Demo: to'lov ulanganda ishga tushadi.</p>
@@ -254,7 +254,7 @@
   <div class="modal" id="toolModal" aria-hidden="true">
     <div class="modal-backdrop" id="toolBackdrop"></div>
     <div class="modal-card" role="dialog" aria-modal="true">
-      <button class="modal-close" id="toolClose" type="button" aria-label="Close">×</button>
+      <button class="modal-close" id="toolClose" type="button" aria-label="Close">Г—</button>
       <h3 id="toolModalTitle">Tool</h3>
       <p class="modal-text" id="toolModalText"></p>
       <div id="toolModalBody"></div>
@@ -265,6 +265,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>
+
