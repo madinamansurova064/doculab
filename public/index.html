@@ -4,94 +4,140 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>DocuLab — PDF tahrirlash</title>
-  <meta name="description" content="PDF matnini toping, tahrirlang va yangi sahifa qo'shing." />
+  <meta name="description" content="PDF matnini toping, tahrirlang, sahifa qo'shing va Word ga aylantiring." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="page-bg">
-    <header class="site-header">
-      <div class="brand">
-        <span class="brand-mark">DL</span>
-        <span class="brand-name">DocuLab</span>
-      </div>
-      <div class="header-actions">
-        <button class="btn btn-ghost theme-toggle" id="themeToggle" type="button" aria-label="Kun/Tun rejimi" title="Kun / Tun">
-          <span class="theme-icon" id="themeIcon">◐</span>
-          <span id="themeLabel">Tun</span>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="logo" href="#">
+        <span class="logo-mark">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 3h8l4 4v14H6z" fill="#E15B4F"/>
+            <path d="M14 3v4h4" fill="#F2B8B3"/>
+            <path d="M8.2 14.2h7.6M8.2 17h5.2" stroke="#FFFFFF" stroke-width="1.2"/>
+          </svg>
+        </span>
+        <span class="logo-text">DocuLab</span>
+      </a>
+
+      <nav class="nav-links">
+        <a class="nav-link active" href="#editor" data-i18n="nav_edit">PDF tahrirlash</a>
+      </nav>
+
+      <div class="topbar-right">
+        <button class="theme-btn" id="themeToggle" type="button" aria-label="Theme">
+          <span id="themeIcon">☾</span>
         </button>
-        <div class="header-note">PDF TAHRIRLASH</div>
-      </div>
-    </header>
-
-    <main class="container">
-      <section class="hero hero-compact">
-        <p class="eyebrow">PDF MUHARRIRI</p>
-        <h1>PDF matnini <span class="accent">to'g'rilang</span>, sahifa qo'shing</h1>
-        <p class="hero-lead">PDF yuklang, xato so'zni toping, kursor bilan belgilab o'zgartiring va kerak bo'lsa yangi sahifa qo'shing.</p>
-      </section>
-
-      <section class="toolbar panel">
-        <div class="toolbar-left">
-          <label class="btn btn-primary file-btn">
-            <input type="file" id="pdfFile" accept=".pdf" hidden />
-            <span>PDF yuklash</span>
-          </label>
-          <button class="btn btn-secondary icon-btn" id="undoBtn" type="button" title="Ortga qaytarish (Undo)" aria-label="Ortga qaytarish">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-              <path d="M9 7 4 12l5 5" />
-              <path d="M4 12h10a5 5 0 1 1 0 10h-1" />
+        <div class="lang-select-wrap">
+          <button class="lang-btn" id="langBtn" type="button" aria-haspopup="listbox" aria-expanded="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>
             </svg>
-            <span>Ortga qaytarish</span>
+            <span id="langLabel">UZ</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
           </button>
-          <div class="file-meta" id="fileMeta">Fayl tanlanmagan</div>
-        </div>
-        <div class="toolbar-right">
-          <button class="btn btn-secondary" id="addPageBtn" type="button">+ Sahifa qo'shish</button>
-          <button class="btn btn-secondary" id="toWordBtn" type="button">PDF → Word</button>
-          <button class="btn btn-secondary" id="downloadBtn" type="button">PDF yuklab olish</button>
-        </div>
-      </section>
-
-      <section class="workspace">
-        <div class="panel editor-panel">
-          <div class="panel-head row">
-            <div class="row-left">
-              <span class="step">01</span>
-              <h2>Hujjat ko'rinishi</h2>
-            </div>
-            <div class="page-nav">
-              <button class="btn btn-ghost" id="prevPageBtn" type="button">Oldingi</button>
-              <span class="page-indicator" id="pageIndicator">0 / 0</span>
-              <button class="btn btn-ghost" id="nextPageBtn" type="button">Keyingi</button>
-            </div>
-          </div>
-          <p class="panel-desc">Sahifani ko'ring. Xato matnni o'ng tomondagi panel orqali toping — topilganda sahifada belgilanadi va shu yerda almashtirasiz.</p>
-
-          <div class="viewer-shell" id="viewerShell">
-            <div class="empty-state" id="emptyViewer">
-              <p class="empty-title">PDF yuklanmagan</p>
-              <p class="empty-sub">"PDF yuklash" tugmasini bosing. Shundan so'ng matnni qidirib tahrirlaysiz va sahifa qo'shasiz.</p>
-            </div>
-            <div class="page-stage" id="pageStage" style="display:none;">
-              <canvas id="pdfCanvas"></canvas>
-              <div id="textLayer" class="text-layer"></div>
-              <div id="markupLayer" class="markup-layer"></div>
-            </div>
+          <div class="lang-menu" id="langMenu" role="listbox">
+            <button class="lang-option" data-lang="uz" type="button">O'zbekcha</button>
+            <button class="lang-option" data-lang="ru" type="button">Русский</button>
+            <button class="lang-option" data-lang="en" type="button">English</button>
           </div>
         </div>
+      </div>
+    </div>
+  </header>
 
-        <div class="side-panel">
-          <div class="panel side-tools-panel">
-            <div class="panel-head row side-tools-head">
-              <div class="row-left">
-                <span class="step">02</span>
-                <h2 id="sideTitle">Matnni tuzatish</h2>
+  <main>
+    <section class="hero">
+      <div class="hero-inner">
+        <p class="hero-kicker" data-i18n="hero_kicker">ONLAYN PDF VOSITASI</p>
+        <h1 data-i18n="hero_title">PDF fayllarni oson tahrirlang</h1>
+        <p class="hero-sub" data-i18n="hero_sub">PDF matnini toping va tuzating, yangi sahifa qo'shing, sahifani o'chiring va natijani yuklab oling. Barchasi bitta joyda.</p>
+      </div>
+    </section>
+
+    <section class="tools-menu">
+      <div class="tools-menu-inner">
+        <button class="tool-chip active" data-tool="edit" type="button"><span class="tool-chip-icon">✎</span><span data-i18n="tool_edit">PDF tahrirlash</span></button>
+        <button class="tool-chip" data-tool="merge" type="button"><span class="tool-chip-icon">⇄</span><span data-i18n="tool_merge">Merge PDF</span></button>
+        <button class="tool-chip" data-tool="split" type="button"><span class="tool-chip-icon">✂</span><span data-i18n="tool_split">Split PDF</span></button>
+        <button class="tool-chip" data-tool="compress" type="button"><span class="tool-chip-icon">▣</span><span data-i18n="tool_compress">Compress PDF</span></button>
+        <button class="tool-chip" data-tool="pdf2word" type="button"><span class="tool-chip-icon">W</span><span data-i18n="tool_pdf2word">PDF → Word</span></button>
+        <button class="tool-chip" data-tool="word2pdf" type="button"><span class="tool-chip-icon">P</span><span data-i18n="tool_word2pdf">Word → PDF</span><span class="pro-badge">PRO</span></button>
+        <button class="tool-chip" data-tool="pdf2ppt" type="button"><span class="tool-chip-icon">▤</span><span data-i18n="tool_pdf2ppt">PDF → PowerPoint</span><span class="pro-badge">PRO</span></button>
+        <button class="tool-chip" data-tool="pdf2excel" type="button"><span class="tool-chip-icon">▦</span><span data-i18n="tool_pdf2excel">PDF → Excel</span><span class="pro-badge">PRO</span></button>
+        <button class="tool-chip" data-tool="ppt2pdf" type="button"><span class="tool-chip-icon">▥</span><span data-i18n="tool_ppt2pdf">PowerPoint → PDF</span><span class="pro-badge">PRO</span></button>
+      </div>
+    </section>
+
+    <section class="tool-section" id="editor">
+      <div class="tool-shell">
+        <div class="upload-bar">
+          <div class="upload-bar-left">
+            <label class="btn-primary file-btn">
+              <input type="file" id="pdfFile" accept=".pdf" hidden />
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3v12m0-12 4 4m-4-4-4 4"/><path d="M4 17v2h16v-2"/></svg>
+              <span data-i18n="btn_upload">PDF yuklash</span>
+            </label>
+            <button class="btn-secondary" id="undoBtn" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 7 4 12l5 5"/><path d="M4 12h10a5 5 0 1 1 0 10h-1"/></svg>
+              <span data-i18n="btn_undo">Ortga qaytarish</span>
+            </button>
+            <span class="file-meta" id="fileMeta" data-i18n="file_none">Fayl tanlanmagan</span>
+          </div>
+          <div class="upload-bar-right">
+            <button class="btn-secondary" id="addPageBtn" type="button" data-i18n="btn_add_page">+ Sahifa qo'shish</button>
+            <button class="btn-secondary" id="toWordBtn" type="button">PDF → Word</button>
+            <button class="btn-primary" id="downloadBtn" type="button" data-i18n="btn_download">PDF yuklab olish</button>
+          </div>
+        </div>
+
+        <div class="workspace">
+          <div class="editor-card">
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span class="card-step">01</span>
+                <h2 data-i18n="view_title">Hujjat ko'rinishi</h2>
+              </div>
+              <div class="page-nav">
+                <button class="btn-ghost" id="prevPageBtn" type="button" data-i18n="btn_prev">Oldingi</button>
+                <span class="page-indicator" id="pageIndicator">0 / 0</span>
+                <button class="btn-ghost" id="nextPageBtn" type="button" data-i18n="btn_next">Keyingi</button>
+              </div>
+            </div>
+            <p class="card-desc" data-i18n="view_desc">Sahifani ko'ring. Xato matnni o'ng panel orqali toping — topilganda sahifada belgilanadi.</p>
+
+            <div class="viewer-shell" id="viewerShell">
+              <div class="empty-state" id="emptyViewer">
+                <div class="empty-icon">
+                  <svg width="56" height="56" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M7 3h7l5 5v13H7z" stroke="#E15B4F" stroke-width="1.2"/>
+                    <path d="M14 3v5h5" stroke="#E15B4F" stroke-width="1.2"/>
+                    <path d="M9.5 14.5h5M9.5 17h3" stroke="#E15B4F" stroke-width="1.2"/>
+                  </svg>
+                </div>
+                <p class="empty-title" data-i18n="empty_title">PDF yuklanmagan</p>
+                <p class="empty-sub" data-i18n="empty_sub">"PDF yuklash" tugmasini bosing yoki faylni shu yerga tashlang.</p>
+              </div>
+              <div class="page-stage" id="pageStage" style="display:none;">
+                <canvas id="pdfCanvas"></canvas>
+                <div id="textLayer" class="text-layer"></div>
+                <div id="markupLayer" class="markup-layer"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="side-card">
+            <div class="card-head side-head">
+              <div class="card-title-wrap">
+                <span class="card-step">02</span>
+                <h2 id="sideTitle" data-i18n="side_edit_title">Matnni tuzatish</h2>
               </div>
               <div class="menu-wrap">
-                <button class="btn btn-ghost kebab-btn" id="menuBtn" type="button" aria-label="Bo'limlar menyusi" aria-expanded="false" title="Bo'limlar">
+                <button class="kebab-btn" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <circle cx="12" cy="5" r="1.8"></circle>
                     <circle cx="12" cy="12" r="1.8"></circle>
@@ -99,67 +145,126 @@
                   </svg>
                 </button>
                 <div class="menu-dropdown" id="menuDropdown" aria-hidden="true">
-                  <button class="menu-item active" data-section="edit" type="button">Matnni tuzatish</button>
-                  <button class="menu-item" data-section="pages" type="button">Sahifalar</button>
-                  <button class="menu-item" data-section="status" type="button">Holat</button>
+                  <button class="menu-item active" data-section="edit" type="button" data-i18n="menu_edit">Matnni tuzatish</button>
+                  <button class="menu-item" data-section="pages" type="button" data-i18n="menu_pages">Sahifalar</button>
+                  <button class="menu-item" data-section="status" type="button" data-i18n="menu_status">Holat</button>
                 </div>
               </div>
             </div>
 
             <div class="side-section" id="section-edit">
-              <p class="panel-desc">Xato so'zni yozing, "Topish" bosing. Topilgan joy sahifada belgilanadi va kursor almashtirish maydoniga o'tadi.</p>
+              <p class="card-desc" data-i18n="edit_desc">Xato so'zni yozing, "Topish" bosing. Topilgan joy belgilanadi va almashtirish maydoniga kursor o'tadi.</p>
               <label class="field full">
-                <span class="field-label">Xato/topiladigan matn</span>
+                <span class="field-label" data-i18n="label_find">Xato/topiladigan matn</span>
                 <input id="findInput" class="text-input" type="text" placeholder="Masalan: Mansurova" />
               </label>
               <label class="field full">
-                <span class="field-label">To'g'ri matn (almashtirish)</span>
+                <span class="field-label" data-i18n="label_replace">To'g'ri matn (almashtirish)</span>
                 <input id="replaceInput" class="text-input" type="text" placeholder="Masalan: Mansurjonova" />
               </label>
               <div class="btn-row">
-                <button class="btn btn-secondary" id="findBtn" type="button">Topish</button>
-                <button class="btn btn-ghost" id="prevMatchBtn" type="button">Oldingi</button>
-                <button class="btn btn-ghost" id="nextMatchBtn" type="button">Keyingi</button>
+                <button class="btn-secondary" id="findBtn" type="button" data-i18n="btn_find">Topish</button>
+                <button class="btn-ghost" id="prevMatchBtn" type="button" data-i18n="btn_prev_match">Oldingi</button>
+                <button class="btn-ghost" id="nextMatchBtn" type="button" data-i18n="btn_next_match">Keyingi</button>
               </div>
               <div class="btn-row">
-                <button class="btn btn-primary" id="replaceBtn" type="button">Shu joyni almashtirish</button>
-                <button class="btn btn-secondary" id="replaceAllBtn" type="button">Hammasini almashtirish</button>
+                <button class="btn-primary" id="replaceBtn" type="button" data-i18n="btn_replace">Shu joyni almashtirish</button>
+                <button class="btn-secondary" id="replaceAllBtn" type="button" data-i18n="btn_replace_all">Hammasini almashtirish</button>
               </div>
-              <div class="match-info" id="matchInfo">Topilmalar: 0</div>
+              <div class="match-info" id="matchInfo" data-i18n="match_info">Topilmalar: 0</div>
             </div>
 
             <div class="side-section" id="section-pages" style="display:none;">
-              <p class="panel-desc">Yangi sahifa qo'shing yoki joriy sahifani o'chiring. Masalan 4 bet bo'lsa, 2 marta "Sahifa qo'shish" bosing.</p>
+              <p class="card-desc" data-i18n="pages_desc">Yangi bo'sh sahifa qo'shing yoki joriy sahifani o'chiring.</p>
               <div class="btn-row">
-                <button class="btn btn-secondary" id="addPageBtn2" type="button">+ Bo'sh sahifa qo'shish</button>
-                <button class="btn btn-ghost" id="deletePageBtn" type="button">Joriy sahifani o'chirish</button>
+                <button class="btn-secondary" id="addPageBtn2" type="button" data-i18n="btn_add_page2">+ Bo'sh sahifa qo'shish</button>
+                <button class="btn-ghost" id="deletePageBtn" type="button" data-i18n="btn_delete_page">Joriy sahifani o'chirish</button>
               </div>
               <div class="page-list" id="pageList">
-                <div class="log-item muted">Sahifalar ro'yxati bu yerda ko'rinadi.</div>
+                <div class="log-item muted" data-i18n="pages_empty">Sahifalar ro'yxati bu yerda ko'rinadi.</div>
               </div>
             </div>
 
             <div class="side-section" id="section-status" style="display:none;">
-              <p class="panel-desc">Bajarilgan amallar va xabarlar.</p>
+              <p class="card-desc" data-i18n="status_desc">Bajarilgan amallar va xabarlar.</p>
               <div id="statusLog" class="status-log">
-                <div class="log-item muted">Tizim tayyor. PDF yuklang.</div>
+                <div class="log-item muted" data-i18n="status_ready">Tizim tayyor. PDF yuklang.</div>
               </div>
             </div>
           </div>
         </div>
-      </section>
-    </main>
+      </div>
+    </section>
 
-    <footer class="site-footer">
-      <span>DocuLab</span>
-      <span class="footer-sep">/</span>
-      <span>PDF tahrirlash</span>
-    </footer>
+    <section class="features">
+      <div class="features-inner">
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#E15B4F" stroke-width="1.5"><path d="m4 7 4 4 4-8 4 16 4-8"/></svg>
+          </div>
+          <h3 data-i18n="feat1_title">Tez tahrirlash</h3>
+          <p data-i18n="feat1_desc">Xato matnni toping va bir necha soniyada almashtiring.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#E15B4F" stroke-width="1.5"><path d="M12 5v14M5 12h14"/></svg>
+          </div>
+          <h3 data-i18n="feat2_title">Sahifa qo'shish</h3>
+          <p data-i18n="feat2_desc">Kerakli joyga yangi bo'sh sahifa qo'shing yoki o'chiring.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#E15B4F" stroke-width="1.5"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>
+          </div>
+          <h3 data-i18n="feat3_title">PDF → Word</h3>
+          <p data-i18n="feat3_desc">PDF hujjatingizni DOCX formatiga aylantirib yuklab oling.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="logo-text">DocuLab</span>
+        <span class="footer-copy">© 2026 DocuLab</span>
+      </div>
+      <div class="footer-note" data-i18n="footer_note">PDF tahrirlash vositasi</div>
+    </div>
+  </footer>
+
+  <div class="modal" id="premiumModal" aria-hidden="true">
+    <div class="modal-backdrop" id="premiumBackdrop"></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="premiumTitle">
+      <button class="modal-close" id="premiumClose" type="button" aria-label="Close">×</button>
+      <div class="premium-badge">PREMIUM</div>
+      <h3 id="premiumTitle" data-i18n="premium_title">Premiumga o'ting</h3>
+      <p class="modal-text" data-i18n="premium_text">Bepul rejada 3 ta tez tahrirlash mumkin. Cheksiz tahrirlash va PRO vositalar uchun Premium oling.</p>
+      <div class="premium-price"><span class="premium-amount">5 000</span> <span class="premium-currency" data-i18n="premium_currency">so'm</span></div>
+      <ul class="premium-list">
+        <li data-i18n="premium_li1">Cheksiz matn almashtirish</li>
+        <li data-i18n="premium_li2">Merge / Split / Compress</li>
+        <li data-i18n="premium_li3">PDF → Word va boshqa konvertatsiya</li>
+      </ul>
+      <button class="btn-primary modal-cta" id="premiumBuyBtn" type="button" data-i18n="premium_buy">Premium olish</button>
+      <p class="modal-note" data-i18n="premium_note">Demo: to'lov ulanganda ishga tushadi.</p>
+    </div>
+  </div>
+
+  <div class="modal" id="toolModal" aria-hidden="true">
+    <div class="modal-backdrop" id="toolBackdrop"></div>
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <button class="modal-close" id="toolClose" type="button" aria-label="Close">×</button>
+      <h3 id="toolModalTitle">Tool</h3>
+      <p class="modal-text" id="toolModalText"></p>
+      <div id="toolModalBody"></div>
+      <div class="modal-actions" id="toolModalActions"></div>
+    </div>
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
